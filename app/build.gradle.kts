@@ -23,15 +23,6 @@ android {
         }
     }
 
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a")
-            isUniversalApk = false
-        }
-    }
-
     signingConfigs {
         create("release") {
             val path = System.getenv("KEYSTORE_FILE")
