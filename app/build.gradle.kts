@@ -13,13 +13,22 @@ android {
         applicationId = "com.swlxzy.clipper"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 1
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
@@ -80,7 +89,6 @@ chaquopy {
         pip {
             install("yt-dlp==2026.12.12")
             install("yt-dlp-ejs==0.9.0")
-            install("certifi")
         }
     }
 }
@@ -101,5 +109,4 @@ dependencies {
     implementation(libs.coil)
 
     testImplementation(libs.junit)
-    testImplementation("org.json:json:20240303")
 }

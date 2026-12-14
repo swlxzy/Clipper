@@ -8,10 +8,7 @@ import urllib.request
 import zipfile
 from typing import Any, Callable, Optional
 
-try:
-    import certifi
-except ImportError:
-    certifi = None
+import certifi
 
 ALLOWED_RESOLUTIONS = (2160, 1440, 1080, 720, 480, 360)
 
@@ -325,7 +322,7 @@ def update_yt_dlp(dynamic_root_dir: str) -> str:
         shutil.rmtree(staging_dir, ignore_errors=True)
     os.makedirs(staging_dir, exist_ok=True)
 
-    ssl_ctx = ssl.create_default_context(cafile=certifi.where()) if certifi else ssl.create_default_context()
+    ssl_ctx = ssl.create_default_context(cafile=certifi.where())
 
     try:
         ytdlp_ver, ytdlp_url, ytdlp_sha = _fetch_pypi_wheel_info("yt-dlp", ssl_ctx)

@@ -1,8 +1,6 @@
 package com.swlxzy.clipper.util
 
-import java.net.URI
-import java.net.URLDecoder
-import java.nio.charset.StandardCharsets
+import android.net.Uri
 
 object UrlValidator {
 
@@ -28,7 +26,7 @@ object UrlValidator {
         if (trimmed.isEmpty()) return null
 
         val uri = try {
-            URI(trimmed)
+            Uri.parse(trimmed)
         } catch (_: Exception) {
             return null
         }
@@ -39,31 +37,19 @@ object UrlValidator {
         val host = uri.host?.lowercase() ?: return null
         if (host !in YOUTUBE_HOSTS) return null
 
-        val pathSegments = (uri.rawPath ?: "")
-            .split("/")
-            .filter { it.isNotEmpty() }
-
         if (host.endsWith("youtu.be")) {
-            val seg = pathSegments.firstOrNull() ?: return null
+            val seg = uri.pathSegments.firstOrNull() ?: return null
             return seg.takeIf { VIDEO_ID_REGEX.matches(it) }
         }
 
-        val query = uri.rawQuery ?: ""
-        for (pair in query.split("&")) {
-            val idx = pair.indexOf('=')
-            if (idx > 0) {
-                val key = URLDecoder.decode(pair.substring(0, idx), StandardCharsets.UTF_8.name())
-                if (key == "v") {
-                    val value = URLDecoder.decode(pair.substring(idx + 1), StandardCharsets.UTF_8.name())
-                    if (VIDEO_ID_REGEX.matches(value)) {
-                        return value
-                    }
-                }
-            }
+        val vParam = uri.getQueryParameter("v")
+        if (!vParam.isNullOrBlank() && VIDEO_ID_REGEX.matches(vParam)) {
+            return vParam
         }
 
-        if (pathSegments.size >= 2 && (pathSegments[0] == "shorts" || pathSegments[0] == "live" || pathSegments[0] == "embed" || pathSegments[0] == "v")) {
-            val candidate = pathSegments[1]
+        val segments = uri.pathSegments
+        if (segments.size >= 2 && (segments[0] == "shorts" || segments[0] == "live" || segments[0] == "embed" || segments[0] == "v")) {
+            val candidate = segments[1]
             if (VIDEO_ID_REGEX.matches(candidate)) {
                 return candidate
             }
