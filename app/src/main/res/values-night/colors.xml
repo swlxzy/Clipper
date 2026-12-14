@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="clipper_primary">#EF5350</color>
+    <color name="clipper_on_primary">#121212</color>
+    <color name="clipper_surface">#121214</color>
+    <color name="clipper_card_bg">#1E1F23</color>
+    <color name="clipper_text_primary">#F1F3F4</color>
+    <color name="clipper_text_secondary">#9AA0A6</color>
+    <color name="clipper_error_bg">#3D1B1E</color>
+    <color name="clipper_error_text">#FFCDD2</color>
+    <color name="clipper_success_bg">#1B3620</color>
+    <color name="clipper_success_text">#C8E6C9</color>
+    <color name="clipper_warning_bg">#332A12</color>
+    <color name="clipper_warning_text">#FFE082</color>
+</resources>

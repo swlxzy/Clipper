@@ -2,10 +2,15 @@
 <resources>
     <color name="clipper_primary">#D32F2F</color>
     <color name="clipper_on_primary">#FFFFFF</color>
-    <color name="clipper_surface">#FAFAFA</color>
+    <color name="clipper_surface">#F6F7F9</color>
+    <color name="clipper_card_bg">#FFFFFF</color>
+    <color name="clipper_text_primary">#1A1C1E</color>
+    <color name="clipper_text_secondary">#5E6368</color>
     <color name="clipper_error_bg">#FFEBEE</color>
     <color name="clipper_error_text">#B71C1C</color>
     <color name="clipper_success_bg">#E8F5E9</color>
     <color name="clipper_success_text">#1B5E20</color>
+    <color name="clipper_warning_bg">#FFF8E1</color>
+    <color name="clipper_warning_text">#8D6E00</color>
     <color name="ic_launcher_background">#D32F2F</color>
 </resources>

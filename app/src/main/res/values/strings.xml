@@ -4,16 +4,30 @@
     <string name="settings_title">Ayarlar</string>
     <string name="settings_button_cd">Ayarlar</string>
 
+    <!-- Ana Ekran Durum ve Giriş -->
+    <string name="home_status_title">Hazırlık Durumu</string>
+    <string name="home_status_folder_ok">Kayıt klasörü: %1$s</string>
+    <string name="home_status_folder_missing">Kayıt klasörü seçilmedi</string>
+    <string name="btn_quick_select_folder">Klasör Seç</string>
+    <string name="home_status_meta_format">Kalite: %1$s • Çerez: %2$s</string>
+    <string name="cookies_active_short">Aktif</string>
+    <string name="cookies_inactive_short">Kapalı</string>
+
     <string name="url_hint">YouTube video bağlantısı (https://...)</string>
+    <string name="btn_paste_url">Yapıştır</string>
     <string name="btn_fetch_info">Video Bilgisini Getir</string>
     <string name="unknown_uploader">Bilinmeyen Kanal</string>
     <string name="video_meta_format">%1$s • Süre: %2$s</string>
     <string name="player_time_format">Oynatma konumu: %1$s</string>
     <string name="embed_blocked_warning">Bu video gömülü oynatmaya kapalı. Yine de zaman aralığı girerek klip oluşturabilirsiniz.</string>
 
+    <!-- Çözünürlük -->
     <string name="section_resolution">Çözünürlük (Maks. 2160p)</string>
-    <string name="resolution_auto">Otomatik (En iyi ≤ 2160p)</string>
+    <string name="resolution_auto_best">Otomatik (En Yüksek ≤ 2160p)</string>
+    <string name="resolution_auto_lowest">Otomatik (En Düşük)</string>
+    <string name="resolution_manual_short">Manuel (%1$dp)</string>
 
+    <!-- Zaman Aralığı -->
     <string name="section_time_range">Klip Zaman Aralığı</string>
     <string name="start_time_hint">Başlangıç (SS:DD)</string>
     <string name="end_time_hint">Bitiş (SS:DD)</string>
@@ -32,6 +46,12 @@
     <string name="clip_saved_format">Klip kaydedildi: %1$s</string>
     <string name="recovered_temp_file_format">Geçici klip kurtarıldı: %1$s</string>
 
+    <!-- Son Klipler -->
+    <string name="section_recent_clips">Son Oluşturulan Klipler</string>
+    <string name="btn_clear_recent">Temizle</string>
+    <string name="recent_clips_empty">Henüz oluşturulmuş bir klip yok. Yukarıya bir YouTube bağlantısı yapıştırıp başlayabilirsin.</string>
+    <string name="recent_clip_item_format">%1$s (%2$s)</string>
+
     <!-- Bildirim ve İşlem Aşamaları -->
     <string name="notification_channel_name">Klip İşlemleri</string>
     <string name="notification_channel_desc">Video indirme ve kesim ilerleme bildirimleri</string>
@@ -43,12 +63,31 @@
     <string name="stage_failed">Başarısız oldu</string>
     <string name="stage_cancelled">İptal edildi</string>
 
-    <!-- Ayarlar -->
+    <!-- Ayarlar: Görünüm ve Dil -->
+    <string name="section_appearance">Görünüm ve Dil</string>
+    <string name="label_theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık (Beyaz)</string>
+    <string name="theme_dark">Koyu (Siyah)</string>
+    <string name="label_language">Dil</string>
+    <string name="lang_system">Sistem</string>
+    <string name="lang_tr">Türkçe</string>
+    <string name="lang_en">English</string>
+
+    <!-- Ayarlar: Varsayılan Çözünürlük -->
+    <string name="section_default_quality">Varsayılan Çözünürlük</string>
+    <string name="quality_mode_best">Otomatik (En Yüksek)</string>
+    <string name="quality_mode_lowest">Otomatik (En Düşük)</string>
+    <string name="quality_mode_manual">Manuel Seçim</string>
+    <string name="label_manual_height">Manuel Hedef Çözünürlük</string>
+
+    <!-- Ayarlar: Çıktı Klasörü -->
     <string name="section_output_folder">Çıktı Klasörü (SAF)</string>
     <string name="output_folder_selected_format">Seçili klasör: %1$s</string>
     <string name="output_folder_not_selected">Henüz çıktı klasörü seçilmedi.</string>
     <string name="btn_select_output_folder">Çıktı Klasörü Seç</string>
 
+    <!-- Ayarlar: Cookies -->
     <string name="section_cookies">Çerezler (cookies.txt)</string>
     <string name="cookies_status_present">Şifreli cookies.txt yüklü (Android Keystore).</string>
     <string name="cookies_status_absent">Yüklü cookies.txt yok.</string>
@@ -57,19 +96,26 @@
     <string name="btn_delete_cookies">Çerezleri Sil</string>
     <string name="cookies_import_success">cookies.txt şifrelenerek kaydedildi.</string>
 
+    <!-- Ayarlar: yt-dlp Motoru -->
     <string name="section_ytdlp">yt-dlp Motoru</string>
     <string name="ytdlp_version_format">yt-dlp: %1$s • ejs: %2$s</string>
     <string name="ytdlp_version_loading">Sürüm okunuyor…</string>
     <string name="btn_update_ytdlp">yt-dlp\'yi Güncelle</string>
     <string name="ytdlp_update_success">yt-dlp başarıyla güncellendi.</string>
 
+    <!-- Ayarlar: Sistem Durumu & Hakkında -->
     <string name="section_diagnostics">Sistem Durumu</string>
     <string name="runtime_diagnostics_format">QuickJS-NG (.so): %1$s • Donanım Kodlayıcı: %2$s</string>
     <string name="status_active">Hazır</string>
     <string name="status_missing">Bulunamadı</string>
     <string name="status_fallback">Yazılımsal Fallback</string>
 
-    <!-- Hata Mesajları (Bölüm 13) -->
+    <string name="section_about">Hakkında</string>
+    <string name="about_version_format">Clipper v%1$s • MIT Lisansı</string>
+    <string name="btn_open_github">GitHub Deposunu Aç</string>
+    <string name="github_repo_url">https://github.com/swlxzy/Clipper</string>
+
+    <!-- Hata Mesajları -->
     <string name="err_invalid_url">Geçersiz YouTube bağlantısı.</string>
     <string name="err_info_fetch_failed">Video bilgisi alınamadı.</string>
     <string name="err_video_restricted">Video kısıtlı (yaş, üyelik veya oturum doğrulaması gerekli).</string>

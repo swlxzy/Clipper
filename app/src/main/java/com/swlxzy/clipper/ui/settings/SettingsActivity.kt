@@ -1,15 +1,21 @@
 package com.swlxzy.clipper.ui.settings
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.swlxzy.clipper.BuildConfig
 import com.swlxzy.clipper.R
+import com.swlxzy.clipper.data.model.QualityMode
+import com.swlxzy.clipper.data.model.ThemeMode
 import com.swlxzy.clipper.databinding.ActivitySettingsBinding
 import kotlinx.coroutines.launch
 
@@ -42,6 +48,8 @@ class SettingsActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbarSettings)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
+        binding.tvAboutVersion.text = getString(R.string.about_version_format, BuildConfig.VERSION_NAME)
+
         setupListeners()
         observeState()
     }
@@ -52,6 +60,25 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        binding.chipThemeSystem.setOnClickListener { viewModel.setThemeMode(ThemeMode.SYSTEM) }
+        binding.chipThemeLight.setOnClickListener { viewModel.setThemeMode(ThemeMode.LIGHT) }
+        binding.chipThemeDark.setOnClickListener { viewModel.setThemeMode(ThemeMode.DARK) }
+
+        binding.chipLangSystem.setOnClickListener { viewModel.setLanguageTag(null) }
+        binding.chipLangTr.setOnClickListener { viewModel.setLanguageTag("tr") }
+        binding.chipLangEn.setOnClickListener { viewModel.setLanguageTag("en") }
+
+        binding.chipQualityBest.setOnClickListener { viewModel.setQualityMode(QualityMode.AUTO_BEST) }
+        binding.chipQualityLowest.setOnClickListener { viewModel.setQualityMode(QualityMode.AUTO_LOWEST) }
+        binding.chipQualityManual.setOnClickListener { viewModel.setQualityMode(QualityMode.MANUAL) }
+
+        binding.chipHeight2160.setOnClickListener { viewModel.setDefaultManualHeight(2160) }
+        binding.chipHeight1440.setOnClickListener { viewModel.setDefaultManualHeight(1440) }
+        binding.chipHeight1080.setOnClickListener { viewModel.setDefaultManualHeight(1080) }
+        binding.chipHeight720.setOnClickListener { viewModel.setDefaultManualHeight(720) }
+        binding.chipHeight480.setOnClickListener { viewModel.setDefaultManualHeight(480) }
+        binding.chipHeight360.setOnClickListener { viewModel.setDefaultManualHeight(360) }
+
         binding.btnSelectOutputFolder.setOnClickListener {
             folderPickerLauncher.launch(null)
         }
@@ -71,12 +98,39 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnUpdateYtDlp.setOnClickListener {
             viewModel.updateYtDlp()
         }
+
+        binding.btnOpenGithub.setOnClickListener {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.github_repo_url)))
+            startActivity(intent)
+        }
     }
 
     private fun observeState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
+                    binding.chipThemeSystem.isChecked = state.themeMode == ThemeMode.SYSTEM
+                    binding.chipThemeLight.isChecked = state.themeMode == ThemeMode.LIGHT
+                    binding.chipThemeDark.isChecked = state.themeMode == ThemeMode.DARK
+
+                    val currentLang = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+                    binding.chipLangSystem.isChecked = currentLang.isBlank()
+                    binding.chipLangTr.isChecked = currentLang.startsWith("tr")
+                    binding.chipLangEn.isChecked = currentLang.startsWith("en")
+
+                    binding.chipQualityBest.isChecked = state.qualityMode == QualityMode.AUTO_BEST
+                    binding.chipQualityLowest.isChecked = state.qualityMode == QualityMode.AUTO_LOWEST
+                    binding.chipQualityManual.isChecked = state.qualityMode == QualityMode.MANUAL
+
+                    val showManual = state.qualityMode == QualityMode.MANUAL
+                    binding.llManualHeightSection.visibility = if (showManual) View.VISIBLE else View.GONE
+                    binding.chipHeight2160.isChecked = state.defaultManualHeight == 2160
+                    binding.chipHeight1440.isChecked = state.defaultManualHeight == 1440
+                    binding.chipHeight1080.isChecked = state.defaultManualHeight == 1080
+                    binding.chipHeight720.isChecked = state.defaultManualHeight == 720
+                    binding.chipHeight480.isChecked = state.defaultManualHeight == 480
+                    binding.chipHeight360.isChecked = state.defaultManualHeight == 360
+
                     binding.tvOutputFolderStatus.text = if (state.hasOutputPermission && !state.outputFolderName.isNullOrBlank()) {
                         getString(R.string.output_folder_selected_format, state.outputFolderName)
                     } else {

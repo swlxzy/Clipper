@@ -1,6 +1,7 @@
 package com.swlxzy.clipper.ui.home
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
@@ -11,6 +12,8 @@ import com.swlxzy.clipper.data.model.ClipResult
 import com.swlxzy.clipper.data.model.ClipStage
 import com.swlxzy.clipper.data.model.ClipperError
 import com.swlxzy.clipper.data.model.ErrorType
+import com.swlxzy.clipper.data.model.QualityMode
+import com.swlxzy.clipper.data.model.RecentClipItem
 import com.swlxzy.clipper.data.model.VideoInfo
 import com.swlxzy.clipper.data.repository.ClipperRepository
 import com.swlxzy.clipper.domain.usecase.CreateClipUseCase
@@ -21,13 +24,20 @@ import com.swlxzy.clipper.worker.ClipWorker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class MainUiState(
+    val hasOutputPermission: Boolean = false,
+    val outputFolderName: String? = null,
+    val cookiesActive: Boolean = false,
+    val defaultQualityMode: QualityMode = QualityMode.AUTO_BEST,
+    val defaultManualHeight: Int = 1080,
+    val recentClips: List<RecentClipItem> = emptyList(),
     val isFetchingInfo: Boolean = false,
     val videoInfo: VideoInfo? = null,
-    val selectedMaxHeight: Int = 0, // 0 = Auto (<=2160p)
+    val selectedMaxHeight: Int = 0, // 0 = Auto Best, -1 = Auto Lowest, >0 = Manual height
     val startSeconds: Long = 0L,
     val endSeconds: Long = 0L,
     val currentPlayerSeconds: Long = 0L,
@@ -51,7 +61,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     init {
+        observePreferences()
         observeWork()
+    }
+
+    private fun observePreferences() {
+        viewModelScope.launch {
+            combine(
+                repository.preferences.outputTreeUri,
+                repository.preferences.cookiesEnabled,
+                repository.preferences.qualityMode,
+                repository.preferences.defaultManualHeight,
+                repository.preferences.recentClips
+            ) { treeUri, cookiesEnabled, qualityMode, manualHeight, recent ->
+                val hasPerm = outputDirectoryManager.hasValidPermission(treeUri)
+                val folderName = if (hasPerm) outputDirectoryManager.getDisplayName(treeUri) else null
+                val hasCookies = cookiesEnabled && repository.cookieManager.hasCookies()
+                Triple(
+                    Pair(hasPerm, folderName),
+                    Pair(hasCookies, qualityMode),
+                    Pair(manualHeight, recent)
+                )
+            }.collect { (folderPair, cookieQualityPair, manualRecentPair) ->
+                _uiState.update {
+                    it.copy(
+                        hasOutputPermission = folderPair.first,
+                        outputFolderName = folderPair.second,
+                        cookiesActive = cookieQualityPair.first,
+                        defaultQualityMode = cookieQualityPair.second,
+                        defaultManualHeight = manualRecentPair.first,
+                        recentClips = manualRecentPair.second
+                    )
+                }
+            }
+        }
+    }
+
+    fun setOutputFolder(uri: Uri) {
+        viewModelScope.launch {
+            outputDirectoryManager.takePersistablePermission(uri)
+            repository.preferences.setOutputTreeUri(uri.toString())
+        }
+    }
+
+    fun clearRecentClips() {
+        viewModelScope.launch {
+            repository.preferences.clearRecentClips()
+        }
     }
 
     fun fetchVideoInfo(url: String) {
@@ -67,11 +123,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             when (val result = fetchVideoInfoUseCase(url)) {
                 is VideoInfoParser.ParseResult.Success -> {
                     val info = result.data
+                    val initialHeight = resolveDefaultHeight(info)
                     _uiState.update {
                         it.copy(
                             isFetchingInfo = false,
                             videoInfo = info,
-                            selectedMaxHeight = 0,
+                            selectedMaxHeight = initialHeight,
                             startSeconds = 0L,
                             endSeconds = info.durationSeconds,
                             embedError = !info.playableInEmbed
@@ -86,6 +143,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private fun resolveDefaultHeight(info: VideoInfo): Int {
+        val state = _uiState.value
+        return when (state.defaultQualityMode) {
+            QualityMode.AUTO_BEST -> 0
+            QualityMode.AUTO_LOWEST -> -1
+            QualityMode.MANUAL -> {
+                val target = state.defaultManualHeight
+                val exact = info.resolutions.firstOrNull { it.height == target }
+                if (exact != null) exact.height
+                else info.resolutions.firstOrNull { it.height <= target }?.height ?: 0
             }
         }
     }
@@ -112,10 +183,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onEmbedBlocked() {
         _uiState.update { it.copy(embedError = true) }
-    }
-
-    fun clearError() {
-        _uiState.update { it.copy(error = null) }
     }
 
     fun startClip(url: String, startSec: Long, endSec: Long) {

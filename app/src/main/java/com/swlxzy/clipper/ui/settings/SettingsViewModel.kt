@@ -2,9 +2,14 @@ package com.swlxzy.clipper.ui.settings
 
 import android.app.Application
 import android.net.Uri
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.swlxzy.clipper.ClipperApp
 import com.swlxzy.clipper.data.model.ClipperError
+import com.swlxzy.clipper.data.model.QualityMode
+import com.swlxzy.clipper.data.model.ThemeMode
 import com.swlxzy.clipper.data.model.YtDlpVersions
 import com.swlxzy.clipper.data.repository.ClipperRepository
 import com.swlxzy.clipper.domain.usecase.UpdateYtDlpUseCase
@@ -18,6 +23,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val qualityMode: QualityMode = QualityMode.AUTO_BEST,
+    val defaultManualHeight: Int = 1080,
     val outputFolderName: String? = null,
     val hasOutputPermission: Boolean = false,
     val hasCookiesFile: Boolean = false,
@@ -48,6 +56,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun refreshState() {
         viewModelScope.launch {
+            val theme = repository.preferences.getThemeMode()
+            val qualityMode = repository.preferences.getQualityMode()
+            val manualHeight = repository.preferences.getDefaultManualHeight()
             val treeUri = repository.preferences.getOutputTreeUri()
             val hasPerm = dirManager.hasValidPermission(treeUri)
             val folderName = if (hasPerm) dirManager.getDisplayName(treeUri) else null
@@ -59,6 +70,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
             _uiState.update {
                 it.copy(
+                    themeMode = theme,
+                    qualityMode = qualityMode,
+                    defaultManualHeight = manualHeight,
                     outputFolderName = folderName,
                     hasOutputPermission = hasPerm,
                     hasCookiesFile = hasCookies,
@@ -68,6 +82,37 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     hasHardwareEncoder = hasHw
                 )
             }
+        }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            repository.preferences.setThemeMode(mode)
+            ClipperApp.applyThemeMode(mode)
+            _uiState.update { it.copy(themeMode = mode) }
+        }
+    }
+
+    fun setLanguageTag(tag: String?) {
+        val locales = if (tag.isNullOrBlank()) {
+            LocaleListCompat.getEmptyLocaleList()
+        } else {
+            LocaleListCompat.forLanguageTags(tag)
+        }
+        AppCompatDelegate.setApplicationLocales(locales)
+    }
+
+    fun setQualityMode(mode: QualityMode) {
+        viewModelScope.launch {
+            repository.preferences.setQualityMode(mode)
+            _uiState.update { it.copy(qualityMode = mode) }
+        }
+    }
+
+    fun setDefaultManualHeight(height: Int) {
+        viewModelScope.launch {
+            repository.preferences.setDefaultManualHeight(height)
+            _uiState.update { it.copy(defaultManualHeight = height) }
         }
     }
 

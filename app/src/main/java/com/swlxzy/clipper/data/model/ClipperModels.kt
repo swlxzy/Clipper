@@ -24,8 +24,36 @@ data class ClipRequest(
     val videoTitle: String,
     val startSeconds: Long,
     val endSeconds: Long,
-    val maxHeight: Int, // 0 = Auto (<= 2160p)
+    val maxHeight: Int, // 0 = Auto Best (<=2160p), -1 = Auto Lowest, >0 = Specific Height
     val preciseCut: Boolean
+)
+
+enum class QualityMode(val code: Int) {
+    AUTO_BEST(0),
+    AUTO_LOWEST(-1),
+    MANUAL(1);
+
+    companion object {
+        fun fromCode(code: Int): QualityMode = entries.firstOrNull { it.code == code } ?: AUTO_BEST
+    }
+}
+
+enum class ThemeMode(val code: Int) {
+    SYSTEM(0),
+    LIGHT(1),
+    DARK(2);
+
+    companion object {
+        fun fromCode(code: Int): ThemeMode = entries.firstOrNull { it.code == code } ?: SYSTEM
+    }
+}
+
+data class RecentClipItem(
+    val url: String,
+    val title: String,
+    val filename: String,
+    val rangeText: String,
+    val timestampMs: Long
 )
 
 enum class ClipStage {

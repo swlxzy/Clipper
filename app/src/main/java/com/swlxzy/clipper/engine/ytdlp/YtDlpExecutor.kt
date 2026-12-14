@@ -94,7 +94,11 @@ class YtDlpExecutor(
             }
 
             val videoPath = root.getString("video_path")
-            val audioPath = if (root.isNull("audio_path")) null else root.optString("audio_path", null)
+            val audioPath = if (root.isNull("audio_path")) {
+                null
+            } else {
+                root.optString("audio_path", "").takeIf { it.isNotBlank() }
+            }
             val title = root.optString("title", "Clip")
             val height = root.optInt("height", maxHeight)
 

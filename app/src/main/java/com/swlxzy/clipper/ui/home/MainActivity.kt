@@ -2,6 +2,8 @@ package com.swlxzy.clipper.ui.home
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -12,6 +14,8 @@ import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -26,6 +30,8 @@ import com.swlxzy.clipper.R
 import com.swlxzy.clipper.data.model.ClipStage
 import com.swlxzy.clipper.data.model.ClipperError
 import com.swlxzy.clipper.data.model.ErrorType
+import com.swlxzy.clipper.data.model.QualityMode
+import com.swlxzy.clipper.data.model.RecentClipItem
 import com.swlxzy.clipper.data.model.VideoFormatOption
 import com.swlxzy.clipper.databinding.ActivityMainBinding
 import com.swlxzy.clipper.ui.settings.SettingsActivity
@@ -39,10 +45,19 @@ class MainActivity : AppCompatActivity() {
 
     private var loadedVideoId: String? = null
     private var lastResolutionsKey: String = ""
+    private var lastRecentKey: String = ""
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { /* optional notification permission */ }
+
+    private val folderPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.setOutputFolder(uri)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +83,7 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
+        val playerHtml = assets.open("youtube_player.html").bufferedReader().use { it.readText() }
         binding.webViewPlayer.apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -82,7 +98,13 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             addJavascriptInterface(YouTubeJsBridge(), "ClipperBridge")
-            loadUrl("file:///android_asset/youtube_player.html")
+            loadDataWithBaseURL(
+                "https://www.youtube.com",
+                playerHtml,
+                "text/html",
+                "UTF-8",
+                null
+            )
         }
     }
 
@@ -91,9 +113,25 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+        binding.btnQuickSelectFolder.setOnClickListener {
+            folderPickerLauncher.launch(null)
+        }
+
+        binding.btnPasteUrl.setOnClickListener {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clipText = clipboard.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
+            if (!clipText.isNullOrBlank()) {
+                binding.etUrl.setText(clipText)
+            }
+        }
+
         binding.btnFetchInfo.setOnClickListener {
             val url = binding.etUrl.text?.toString().orEmpty()
             viewModel.fetchVideoInfo(url)
+        }
+
+        binding.btnClearRecent.setOnClickListener {
+            viewModel.clearRecentClips()
         }
 
         binding.btnSetStart.setOnClickListener {
@@ -145,6 +183,25 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
+                    binding.tvStatusFolder.text = if (state.hasOutputPermission && !state.outputFolderName.isNullOrBlank()) {
+                        getString(R.string.home_status_folder_ok, state.outputFolderName)
+                    } else {
+                        getString(R.string.home_status_folder_missing)
+                    }
+                    binding.btnQuickSelectFolder.visibility = if (state.hasOutputPermission) View.GONE else View.VISIBLE
+
+                    val qualityText = when (state.defaultQualityMode) {
+                        QualityMode.AUTO_BEST -> getString(R.string.quality_mode_best)
+                        QualityMode.AUTO_LOWEST -> getString(R.string.quality_mode_lowest)
+                        QualityMode.MANUAL -> getString(R.string.resolution_manual_short, state.defaultManualHeight)
+                    }
+                    val cookieText = if (state.cookiesActive) {
+                        getString(R.string.cookies_active_short)
+                    } else {
+                        getString(R.string.cookies_inactive_short)
+                    }
+                    binding.tvStatusMeta.text = getString(R.string.home_status_meta_format, qualityText, cookieText)
+
                     binding.progressFetch.visibility = if (state.isFetchingInfo) View.VISIBLE else View.GONE
                     binding.btnFetchInfo.isEnabled = !state.isFetchingInfo && !state.isClipping
 
@@ -172,7 +229,6 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     binding.tvEmbedError.visibility = if (state.embedError) View.VISIBLE else View.GONE
-
                     binding.tvPlayerTime.text = getString(
                         R.string.player_time_format,
                         TimeFormatter.formatSeconds(state.currentPlayerSeconds)
@@ -224,6 +280,8 @@ class MainActivity : AppCompatActivity() {
                             showErrorDialog(error)
                         }
                     }
+
+                    renderRecentClips(state.recentClips)
                 }
             }
         }
@@ -236,13 +294,21 @@ class MainActivity : AppCompatActivity() {
 
         binding.chipGroupResolution.removeAllViews()
 
-        val autoChip = Chip(this).apply {
-            text = getString(R.string.resolution_auto)
+        val autoBestChip = Chip(this).apply {
+            text = getString(R.string.resolution_auto_best)
             isCheckable = true
             isChecked = selectedHeight == 0
             setOnClickListener { viewModel.selectResolution(0) }
         }
-        binding.chipGroupResolution.addView(autoChip)
+        binding.chipGroupResolution.addView(autoBestChip)
+
+        val autoLowestChip = Chip(this).apply {
+            text = getString(R.string.resolution_auto_lowest)
+            isCheckable = true
+            isChecked = selectedHeight == -1
+            setOnClickListener { viewModel.selectResolution(-1) }
+        }
+        binding.chipGroupResolution.addView(autoLowestChip)
 
         for (opt in resolutions) {
             val chip = Chip(this).apply {
@@ -252,6 +318,37 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener { viewModel.selectResolution(opt.height) }
             }
             binding.chipGroupResolution.addView(chip)
+        }
+    }
+
+    private fun renderRecentClips(items: List<RecentClipItem>) {
+        val key = items.joinToString("|") { "${it.filename}:${it.timestampMs}" }
+        if (key == lastRecentKey) return
+        lastRecentKey = key
+
+        binding.llRecentClipsList.removeAllViews()
+        binding.btnClearRecent.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        binding.tvRecentClipsEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+
+        for (item in items) {
+            val row = TextView(this).apply {
+                text = getString(R.string.recent_clip_item_format, item.filename, item.rangeText)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.clipper_text_primary))
+                setPadding(0, 12, 0, 12)
+                isClickable = item.url.isNotBlank()
+                isFocusable = item.url.isNotBlank()
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                setOnClickListener {
+                    if (item.url.isNotBlank()) {
+                        binding.etUrl.setText(item.url)
+                        viewModel.fetchVideoInfo(item.url)
+                    }
+                }
+            }
+            binding.llRecentClipsList.addView(row)
         }
     }
 

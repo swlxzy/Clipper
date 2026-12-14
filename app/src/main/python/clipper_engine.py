@@ -8,9 +8,18 @@ import urllib.request
 import zipfile
 from typing import Any, Callable, Optional
 
-import certifi
+try:
+    import certifi
+except ImportError:
+    certifi = None  # type: ignore
 
 ALLOWED_RESOLUTIONS = (2160, 1440, 1080, 720, 480, 360)
+
+
+def _create_ssl_context() -> ssl.SSLContext:
+    if certifi is not None:
+        return ssl.create_default_context(cafile=certifi.where())
+    return ssl.create_default_context()
 
 
 def _ensure_dynamic_path(dynamic_dir: Optional[str]) -> bool:
@@ -97,6 +106,21 @@ def _codec_score(vcodec: Optional[str], ext: Optional[str]) -> int:
     return score
 
 
+def _effective_resolution(width: Any, height: Any) -> Optional[int]:
+    if not isinstance(height, int) or height <= 0:
+        return None
+    if isinstance(width, int) and width > 0:
+        dim = min(width, height)
+    else:
+        dim = height
+    if dim > 2160:
+        return None
+    for res in ALLOWED_RESOLUTIONS:
+        if abs(dim - res) <= 24:
+            return res
+    return None
+
+
 def fetch_video_info(
     url: str,
     cookies_path: Optional[str] = None,
@@ -122,15 +146,7 @@ def fetch_video_info(
                 vcodec = fmt.get("vcodec")
                 if not vcodec or vcodec == "none":
                     continue
-                height = fmt.get("height")
-                if not isinstance(height, int) or height <= 0 or height > 2160:
-                    continue
-
-                matched_res = None
-                for res in ALLOWED_RESOLUTIONS:
-                    if height == res:
-                        matched_res = res
-                        break
+                matched_res = _effective_resolution(fmt.get("width"), fmt.get("height"))
                 if matched_res is None:
                     continue
 
@@ -180,12 +196,16 @@ def download_for_clip(
     progress_cb: Optional[Callable[[float, str], None]] = None,
     cancel_check_cb: Optional[Callable[[], bool]] = None,
 ) -> str:
+    """
+    max_height:
+      > 0 : specific max height (capped at 2160)
+      0   : Auto Best (<= 2160p)
+      -1  : Auto Lowest (worst available >= 360p or lowest)
+    """
     _ensure_dynamic_path(dynamic_dir)
     yt_dlp = _reload_yt_dlp()
 
     os.makedirs(output_dir, exist_ok=True)
-    effective_max = min(max_height, 2160) if max_height > 0 else 2160
-
     downloaded_files: list[str] = []
 
     def _hook(d: dict[str, Any]) -> None:
@@ -204,26 +224,31 @@ def download_for_clip(
             if fname and fname not in downloaded_files:
                 downloaded_files.append(fname)
 
-    # Prefer separate video (H.264/MP4 first for fast stream-copy) + audio (M4A/AAC first),
-    # without invoking external ffmpeg binary inside yt-dlp. FFmpegKit will mux+clip in 1 pass.
-    format_spec = (
-        f"bestvideo[height<={effective_max}][vcodec^=avc1]+bestaudio[ext=m4a]/"
-        f"bestvideo[height<={effective_max}][ext=mp4]+bestaudio[ext=m4a]/"
-        f"bestvideo[height<={effective_max}]+bestaudio/"
-        f"best[height<={effective_max}]"
-    )
+    if max_height == -1:
+        format_spec = (
+            "worstvideo[height>=360][ext=mp4]+worstaudio[ext=m4a]/"
+            "worstvideo[height>=360]+worstaudio/"
+            "worstvideo+worstaudio/"
+            "worst"
+        )
+        fallback_single = "worst[height>=360]/worst"
+    else:
+        effective_max = min(max_height, 2160) if max_height > 0 else 2160
+        format_spec = (
+            f"bestvideo[height<={effective_max}][vcodec^=avc1]+bestaudio[ext=m4a]/"
+            f"bestvideo[height<={effective_max}][ext=mp4]+bestaudio[ext=m4a]/"
+            f"bestvideo[height<={effective_max}]+bestaudio/"
+            f"best[height<={effective_max}]"
+        )
+        fallback_single = f"best[height<={effective_max}]"
 
     opts = _build_base_opts(cookies_path, qjs_path)
     opts["format"] = format_spec
     opts["outtmpl"] = os.path.join(output_dir, "%(id)s_%(format_id)s.%(ext)s")
     opts["progress_hooks"] = [_hook]
     opts["postprocessors"] = []
-    # Prevent yt-dlp from attempting to invoke external ffmpeg merge
     opts["allow_unplayable_formats"] = False
 
-    # Override ydl._ffmpeg_location check by disabling postprocessor merge:
-    # When format has '+', yt-dlp checks for ffmpeg before downloading unless we download
-    # video and audio separately if ffmpeg is absent. Let's handle both cleanly!
     try:
         with yt_dlp.YoutubeDL({**opts, "skip_download": True}) as probe_ydl:
             info = probe_ydl.extract_info(url, download=False)
@@ -232,7 +257,6 @@ def download_for_clip(
 
         requested = info.get("requested_formats")
         if requested and len(requested) >= 2:
-            # Download video stream and audio stream individually so yt-dlp never looks for ffmpeg CLI
             video_fmt_id = requested[0]["format_id"]
             audio_fmt_id = requested[1]["format_id"]
 
@@ -258,11 +282,10 @@ def download_for_clip(
                 "video_path": video_path,
                 "audio_path": audio_path if (audio_path and os.path.isfile(audio_path)) else None,
                 "title": info.get("title") or "Clip",
-                "height": requested[0].get("height") or effective_max,
+                "height": requested[0].get("height") or 0,
             })
         else:
-            # Single muxed format
-            s_opts = {**opts, "format": f"best[height<={effective_max}]", "outtmpl": os.path.join(output_dir, "stream_muxed.%(ext)s")}
+            s_opts = {**opts, "format": fallback_single, "outtmpl": os.path.join(output_dir, "stream_muxed.%(ext)s")}
             with yt_dlp.YoutubeDL(s_opts) as ydl_s:
                 ydl_s.download([url])
 
@@ -275,7 +298,7 @@ def download_for_clip(
                 "video_path": video_path,
                 "audio_path": None,
                 "title": info.get("title") or "Clip",
-                "height": info.get("height") or effective_max,
+                "height": info.get("height") or 0,
             })
 
     except _DownloadCancelled:
@@ -322,7 +345,7 @@ def update_yt_dlp(dynamic_root_dir: str) -> str:
         shutil.rmtree(staging_dir, ignore_errors=True)
     os.makedirs(staging_dir, exist_ok=True)
 
-    ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+    ssl_ctx = _create_ssl_context()
 
     try:
         ytdlp_ver, ytdlp_url, ytdlp_sha = _fetch_pypi_wheel_info("yt-dlp", ssl_ctx)
@@ -342,7 +365,6 @@ def update_yt_dlp(dynamic_root_dir: str) -> str:
         with zipfile.ZipFile(ejs_whl, "r") as zf:
             zf.extractall(extract_dir)
 
-        # Atomic-like swap with rollback safety
         if os.path.exists(backup_dir):
             shutil.rmtree(backup_dir, ignore_errors=True)
         if os.path.exists(active_dir):
@@ -350,11 +372,9 @@ def update_yt_dlp(dynamic_root_dir: str) -> str:
 
         os.rename(extract_dir, active_dir)
 
-        # Verify import works
         _ensure_dynamic_path(dynamic_root_dir)
         _reload_yt_dlp()
 
-        # Cleanup backup and staging
         if os.path.exists(backup_dir):
             shutil.rmtree(backup_dir, ignore_errors=True)
         shutil.rmtree(staging_dir, ignore_errors=True)
@@ -365,7 +385,6 @@ def update_yt_dlp(dynamic_root_dir: str) -> str:
             "yt_dlp_ejs": ejs_ver,
         })
     except Exception as exc:
-        # Rollback on failure so existing working version is preserved
         if not os.path.exists(active_dir) and os.path.exists(backup_dir):
             os.rename(backup_dir, active_dir)
         shutil.rmtree(staging_dir, ignore_errors=True)

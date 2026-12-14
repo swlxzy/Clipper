@@ -13,6 +13,7 @@ import com.swlxzy.clipper.ClipperApp
 import com.swlxzy.clipper.R
 import com.swlxzy.clipper.data.model.ClipStage
 import com.swlxzy.clipper.data.model.ErrorType
+import com.swlxzy.clipper.data.model.RecentClipItem
 import com.swlxzy.clipper.data.preferences.UserPreferencesRepository
 import com.swlxzy.clipper.engine.ffmpeg.FFmpegExecutor
 import com.swlxzy.clipper.engine.ytdlp.YtDlpExecutor
@@ -20,6 +21,7 @@ import com.swlxzy.clipper.engine.ytdlp.YtDlpManager
 import com.swlxzy.clipper.security.CookieManager
 import com.swlxzy.clipper.storage.FileExporter
 import com.swlxzy.clipper.storage.OutputDirectoryManager
+import com.swlxzy.clipper.util.TimeFormatter
 import java.io.File
 import java.util.UUID
 
@@ -50,7 +52,6 @@ class ClipWorker(
             return failureResult(ErrorType.SAF_PERMISSION_LOST)
         }
 
-        // Check available internal cache space (require at least 150 MB free)
         val availableBytes = StatFs(applicationContext.cacheDir.absolutePath).availableBytes
         if (availableBytes < MIN_REQUIRED_BYTES) {
             return failureResult(ErrorType.INSUFFICIENT_STORAGE, "Available: $availableBytes bytes")
@@ -71,7 +72,6 @@ class ClipWorker(
         try {
             val useCookies = prefs.isCookiesEnabled() && cookieManager.hasCookies()
 
-            // Step 1: Download streams via yt-dlp
             setForeground(createForegroundInfo(applicationContext.getString(R.string.stage_downloading), 0))
             updateProgress(ClipStage.DOWNLOADING, 0)
 
@@ -103,7 +103,6 @@ class ClipWorker(
                 return failureResult(ErrorType.CANCELLED)
             }
 
-            // Step 2: Clip (and mux if separate streams) via FFmpegKit
             setForeground(createForegroundInfo(applicationContext.getString(R.string.stage_clipping), 0))
             val durationSeconds = endSeconds - startSeconds
             updateProgress(ClipStage.CLIPPING, 0, totalMs = durationSeconds * 1000L)
@@ -144,12 +143,21 @@ class ClipWorker(
                 return failureResult(ErrorType.CANCELLED)
             }
 
-            // Step 3: Export to SAF directory
             setForeground(createForegroundInfo(applicationContext.getString(R.string.stage_exporting), 95))
             updateProgress(ClipStage.EXPORTING, 95)
 
             return when (val exportOutcome = exporter.exportToSafDirectory(tempClipFile, treeUri, title)) {
                 is FileExporter.ExportOutcome.Success -> {
+                    val rangeText = "${TimeFormatter.formatSeconds(startSeconds)} - ${TimeFormatter.formatSeconds(endSeconds)}"
+                    prefs.addRecentClip(
+                        RecentClipItem(
+                            url = url,
+                            title = title,
+                            filename = exportOutcome.result.outputFilename,
+                            rangeText = rangeText,
+                            timestampMs = System.currentTimeMillis()
+                        )
+                    )
                     Result.success(
                         Data.Builder()
                             .putString(KEY_OUTPUT_FILENAME, exportOutcome.result.outputFilename)
@@ -158,7 +166,6 @@ class ClipWorker(
                     )
                 }
                 is FileExporter.ExportOutcome.Failure -> {
-                    // Temp file is preserved for user recovery
                     exportFailedPreservedPath = exportOutcome.preservedTempPath
                     failureResult(
                         ErrorType.FILE_EXPORT_FAILED,
