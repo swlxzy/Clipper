@@ -1,3 +1,4 @@
+
 <div align="center">
 
 # Clipper
@@ -115,3 +116,74 @@ Clone the repository:
 ```bash
 git clone https://github.com/swlxzy/Clipper.git
 cd Clipper
+```
+
+Build the debug APK:
+
+```bash
+./gradlew assembleDebug
+```
+
+Run tests:
+
+```bash
+./gradlew test
+```
+
+The generated APK can be found under:
+
+```text
+app/build/outputs/apk/debug/
+```
+
+### Release Signing
+
+Release builds use the following GitHub Actions secrets:
+
+| Secret            | Description                     |
+| ----------------- | ------------------------------- |
+| KEYSTORE_BASE64   | Base64-encoded Android keystore |
+| KEYSTORE_PASSWORD | Keystore password               |
+| KEY_ALIAS         | Signing key alias               |
+| KEY_PASSWORD      | Signing key password            |
+
+Release builds can be triggered through version tags (`v*`) or manually using GitHub Actions.
+
+### Project Structure
+
+```text
+Clipper/
+├── app/
+│   └── src/
+│       └── main/
+│           ├── java/
+│           ├── python/
+│           ├── res/
+│           └── AndroidManifest.xml
+├── .github/
+│   └── workflows/
+├── gradle/
+├── build.gradle.kts
+├── settings.gradle.kts
+└── README.md
+```
+
+### Limitations
+
+* Video availability and supported formats depend on YouTube and yt-dlp.
+
+* Some videos may require authentication cookies.
+
+* Maximum available resolution depends on the source video.
+
+* Processing speed depends on the device's hardware and selected cutting mode.
+
+### Contributing
+
+Bug reports, suggestions, and contributions are welcome.
+
+If you encounter a problem, please open an issue with relevant details and diagnostic information.
+
+### License
+
+This project is licensed under the MIT License. See the LICENSE file for details.
