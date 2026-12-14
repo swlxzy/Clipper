@@ -1,0 +1,72 @@
+name: Native Dependencies (QuickJS-NG)
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ndk-version:
+        type: string
+        required: false
+        default: "30.0.16248370"
+      quickjs-version:
+        type: string
+        required: false
+        default: "v0.18.0"
+
+concurrency:
+  group: native-deps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-quickjs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore QuickJS-NG .so cache
+        id: cache-qjs
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/jniLibs/arm64-v8a/libqjs.so
+          key: quickjs-ng-${{ inputs.quickjs-version }}-ndk-${{ inputs.ndk-version }}-arm64-v8a-16kb
+
+      - name: Setup Android SDK & NDK
+        if: steps.cache-qjs.outputs.cache-hit != 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK and CMake
+        if: steps.cache-qjs.outputs.cache-hit != 'true'
+        run: |
+          sdkmanager --install "ndk;${{ inputs.ndk-version }}" "cmake;3.22.1"
+
+      - name: Build QuickJS-NG for arm64-v8a
+        if: steps.cache-qjs.outputs.cache-hit != 'true'
+        run: |
+          NDK_DIR="$ANDROID_HOME/ndk/${{ inputs.ndk-version }}"
+          TOOLCHAIN="$NDK_DIR/build/cmake/android.toolchain.cmake"
+          STRIP_BIN="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
+
+          git clone --depth 1 --branch "${{ inputs.quickjs-version }}" https://github.com/quickjs-ng/quickjs.git /tmp/quickjs-ng
+          cmake -S /tmp/quickjs-ng -B /tmp/quickjs-build \
+            -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DQJS_BUILD_CLI=ON
+
+          cmake --build /tmp/quickjs-build --target qjs -j"$(nproc)"
+
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          cp /tmp/quickjs-build/qjs app/src/main/jniLibs/arm64-v8a/libqjs.so
+          "$STRIP_BIN" --strip-unneeded app/src/main/jniLibs/arm64-v8a/libqjs.so
+          ls -lh app/src/main/jniLibs/arm64-v8a/libqjs.so
+
+      - name: Upload QuickJS-NG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quickjs-ng-arm64-v8a
+          path: app/src/main/jniLibs/arm64-v8a/libqjs.so
+          retention-days: 3

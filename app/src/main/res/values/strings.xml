@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Clipper</string>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_button_cd">Ayarlar</string>
+
+    <string name="url_hint">YouTube video bağlantısı (https://...)</string>
+    <string name="btn_fetch_info">Video Bilgisini Getir</string>
+    <string name="unknown_uploader">Bilinmeyen Kanal</string>
+    <string name="video_meta_format">%1$s • Süre: %2$s</string>
+    <string name="player_time_format">Oynatma konumu: %1$s</string>
+    <string name="embed_blocked_warning">Bu video gömülü oynatmaya kapalı. Yine de zaman aralığı girerek klip oluşturabilirsiniz.</string>
+
+    <string name="section_resolution">Çözünürlük (Maks. 2160p)</string>
+    <string name="resolution_auto">Otomatik (En iyi ≤ 2160p)</string>
+
+    <string name="section_time_range">Klip Zaman Aralığı</string>
+    <string name="start_time_hint">Başlangıç (SS:DD)</string>
+    <string name="end_time_hint">Bitiş (SS:DD)</string>
+    <string name="btn_set_start">Şimdiki Konumdan Al</string>
+    <string name="btn_set_end">Şimdiki Konumdan Al</string>
+    <string name="btn_preview_start">Başlangıcı Önizle</string>
+    <string name="btn_preview_end">Bitişi Önizle</string>
+    <string name="switch_precise_cut">Hassas kesim (gerekirse yeniden kodla)</string>
+
+    <string name="btn_create_clip">Klip Oluştur</string>
+    <string name="btn_cancel_clip">İptal Et</string>
+    <string name="btn_error_details">Teknik Detaylar</string>
+    <string name="error_technical_title">Hata Detayları</string>
+    <string name="eta_calculating">Hesaplanıyor</string>
+    <string name="progress_detail_format">%%%1$d • %2$s • Hız: %3$s • Kalan: %4$s</string>
+    <string name="clip_saved_format">Klip kaydedildi: %1$s</string>
+    <string name="recovered_temp_file_format">Geçici klip kurtarıldı: %1$s</string>
+
+    <!-- Bildirim ve İşlem Aşamaları -->
+    <string name="notification_channel_name">Klip İşlemleri</string>
+    <string name="notification_channel_desc">Video indirme ve kesim ilerleme bildirimleri</string>
+    <string name="stage_preparing">Hazırlanıyor…</string>
+    <string name="stage_downloading">Video indiriliyor…</string>
+    <string name="stage_clipping">FFmpeg ile kesiliyor…</string>
+    <string name="stage_exporting">Çıktı klasörüne aktarılıyor…</string>
+    <string name="stage_completed">Tamamlandı</string>
+    <string name="stage_failed">Başarısız oldu</string>
+    <string name="stage_cancelled">İptal edildi</string>
+
+    <!-- Ayarlar -->
+    <string name="section_output_folder">Çıktı Klasörü (SAF)</string>
+    <string name="output_folder_selected_format">Seçili klasör: %1$s</string>
+    <string name="output_folder_not_selected">Henüz çıktı klasörü seçilmedi.</string>
+    <string name="btn_select_output_folder">Çıktı Klasörü Seç</string>
+
+    <string name="section_cookies">Çerezler (cookies.txt)</string>
+    <string name="cookies_status_present">Şifreli cookies.txt yüklü (Android Keystore).</string>
+    <string name="cookies_status_absent">Yüklü cookies.txt yok.</string>
+    <string name="btn_import_cookies">cookies.txt Seç / Değiştir</string>
+    <string name="switch_cookies_enabled">İndirmelerde cookies.txt kullan</string>
+    <string name="btn_delete_cookies">Çerezleri Sil</string>
+    <string name="cookies_import_success">cookies.txt şifrelenerek kaydedildi.</string>
+
+    <string name="section_ytdlp">yt-dlp Motoru</string>
+    <string name="ytdlp_version_format">yt-dlp: %1$s • ejs: %2$s</string>
+    <string name="ytdlp_version_loading">Sürüm okunuyor…</string>
+    <string name="btn_update_ytdlp">yt-dlp\'yi Güncelle</string>
+    <string name="ytdlp_update_success">yt-dlp başarıyla güncellendi.</string>
+
+    <string name="section_diagnostics">Sistem Durumu</string>
+    <string name="runtime_diagnostics_format">QuickJS-NG (.so): %1$s • Donanım Kodlayıcı: %2$s</string>
+    <string name="status_active">Hazır</string>
+    <string name="status_missing">Bulunamadı</string>
+    <string name="status_fallback">Yazılımsal Fallback</string>
+
+    <!-- Hata Mesajları (Bölüm 13) -->
+    <string name="err_invalid_url">Geçersiz YouTube bağlantısı.</string>
+    <string name="err_info_fetch_failed">Video bilgisi alınamadı.</string>
+    <string name="err_video_restricted">Video kısıtlı (yaş, üyelik veya oturum doğrulaması gerekli).</string>
+    <string name="err_invalid_cookies">Geçersiz cookies.txt dosyası.</string>
+    <string name="err_resolution_unavailable">Seçilen çözünürlük bu videoda bulunmuyor.</string>
+    <string name="err_ytdlp_update_failed">yt-dlp güncellemesi başarısız oldu; mevcut sürüm korundu.</string>
+    <string name="err_ffmpeg_failed">FFmpeg kesim işlemi başarısız oldu.</string>
+    <string name="err_insufficient_storage">Yetersiz depolama alanı.</string>
+    <string name="err_saf_permission_lost">Çıktı klasörü izni yok veya kayboldu. Ayarlardan tekrar seçin.</string>
+    <string name="err_file_export_failed">Dosya çıktı klasörüne aktarılamadı; geçici dosya korundu.</string>
+    <string name="err_network">İnternet bağlantısı hatası.</string>
+    <string name="err_embed_blocked">Gömülü oynatma video sahibi tarafından engellenmiş.</string>
+    <string name="err_invalid_time_range">Geçersiz başlangıç veya bitiş zamanı.</string>
+    <string name="err_cancelled">İşlem kullanıcı tarafından iptal edildi.</string>
+</resources>

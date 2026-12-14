@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="clipper_primary">#D32F2F</color>
+    <color name="clipper_on_primary">#FFFFFF</color>
+    <color name="clipper_surface">#FAFAFA</color>
+    <color name="clipper_error_bg">#FFEBEE</color>
+    <color name="clipper_error_text">#B71C1C</color>
+    <color name="clipper_success_bg">#E8F5E9</color>
+    <color name="clipper_success_text">#1B5E20</color>
+    <color name="ic_launcher_background">#D32F2F</color>
+</resources>

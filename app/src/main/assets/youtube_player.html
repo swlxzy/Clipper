@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            overflow: hidden;
+        }
+        #player {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div id="player"></div>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        var player = null;
+        var pendingVideoId = null;
+        var timer = null;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                width: '100%',
+                height: '100%',
+                videoId: pendingVideoId || '',
+                playerVars: {
+                    playsinline: 1,
+                    rel: 0,
+                    modestbranding: 1
+                },
+                events: {
+                    onReady: function () {
+                        if (pendingVideoId) {
+                            player.cueVideoById(pendingVideoId);
+                            pendingVideoId = null;
+                        }
+                        startTimer();
+                    },
+                    onError: function (event) {
+                        if (window.ClipperBridge) {
+                            window.ClipperBridge.onEmbedError(event.data);
+                        }
+                    }
+                }
+            });
+        }
+
+        function startTimer() {
+            if (timer) clearInterval(timer);
+            timer = setInterval(function () {
+                if (player && typeof player.getCurrentTime === 'function') {
+                    var t = player.getCurrentTime();
+                    if (!isNaN(t) && window.ClipperBridge) {
+                        window.ClipperBridge.onTimeUpdate(t);
+                    }
+                }
+            }, 500);
+        }
+
+        function loadVideo(videoId) {
+            if (player && typeof player.cueVideoById === 'function') {
+                player.cueVideoById(videoId);
+            } else {
+                pendingVideoId = videoId;
+            }
+        }
+
+        function seekToSeconds(seconds) {
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(seconds, true);
+                player.playVideo();
+            }
+        }
+    </script>
+</body>
+</html>
