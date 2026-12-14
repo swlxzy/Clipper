@@ -100,4 +100,5 @@ dependencies {
     implementation(libs.coil)
 
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
 }
