@@ -31,14 +31,11 @@ jobs:
           path: app/src/main/jniLibs/arm64-v8a/libqjs.so
           key: quickjs-ng-${{ inputs.quickjs-version }}-ndk-${{ inputs.ndk-version }}-arm64-v8a-16kb
 
-      - name: Setup Android SDK & NDK
-        if: steps.cache-qjs.outputs.cache-hit != 'true'
-        uses: android-actions/setup-android@v3
-
       - name: Install NDK and CMake
         if: steps.cache-qjs.outputs.cache-hit != 'true'
         run: |
-          sdkmanager --install "ndk;${{ inputs.ndk-version }}" "cmake;3.22.1"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${{ inputs.ndk-version }}" "cmake;3.22.1"
 
       - name: Build QuickJS-NG for arm64-v8a
         if: steps.cache-qjs.outputs.cache-hit != 'true'
