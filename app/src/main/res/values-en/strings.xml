@@ -1,107 +1,133 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- English translation template (empty placeholders for future localization) -->
     <string name="app_name">Clipper</string>
-    <string name="settings_title" />
-    <string name="settings_button_cd" />
-    <string name="home_status_title" />
-    <string name="home_status_folder_ok" />
-    <string name="home_status_folder_missing" />
-    <string name="btn_quick_select_folder" />
-    <string name="home_status_meta_format" />
-    <string name="cookies_active_short" />
-    <string name="cookies_inactive_short" />
-    <string name="url_hint" />
-    <string name="btn_paste_url" />
-    <string name="btn_fetch_info" />
-    <string name="unknown_uploader" />
-    <string name="video_meta_format" />
-    <string name="player_time_format" />
-    <string name="embed_blocked_warning" />
-    <string name="section_resolution" />
-    <string name="resolution_auto_best" />
-    <string name="resolution_auto_lowest" />
-    <string name="resolution_manual_short" />
-    <string name="section_time_range" />
-    <string name="start_time_hint" />
-    <string name="end_time_hint" />
-    <string name="btn_set_start" />
-    <string name="btn_set_end" />
-    <string name="btn_preview_start" />
-    <string name="btn_preview_end" />
-    <string name="switch_precise_cut" />
-    <string name="btn_create_clip" />
-    <string name="btn_cancel_clip" />
-    <string name="btn_error_details" />
-    <string name="error_technical_title" />
-    <string name="eta_calculating" />
-    <string name="progress_detail_format" />
-    <string name="clip_saved_format" />
-    <string name="recovered_temp_file_format" />
-    <string name="section_recent_clips" />
-    <string name="btn_clear_recent" />
-    <string name="recent_clips_empty" />
-    <string name="recent_clip_item_format" />
-    <string name="notification_channel_name" />
-    <string name="notification_channel_desc" />
-    <string name="stage_preparing" />
-    <string name="stage_downloading" />
-    <string name="stage_clipping" />
-    <string name="stage_exporting" />
-    <string name="stage_completed" />
-    <string name="stage_failed" />
-    <string name="stage_cancelled" />
-    <string name="section_appearance" />
-    <string name="label_theme" />
-    <string name="theme_system" />
-    <string name="theme_light" />
-    <string name="theme_dark" />
-    <string name="label_language" />
-    <string name="lang_system" />
-    <string name="lang_tr" />
-    <string name="lang_en" />
-    <string name="section_default_quality" />
-    <string name="quality_mode_best" />
-    <string name="quality_mode_lowest" />
-    <string name="quality_mode_manual" />
-    <string name="label_manual_height" />
-    <string name="section_output_folder" />
-    <string name="output_folder_selected_format" />
-    <string name="output_folder_not_selected" />
-    <string name="btn_select_output_folder" />
-    <string name="section_cookies" />
-    <string name="cookies_status_present" />
-    <string name="cookies_status_absent" />
-    <string name="btn_import_cookies" />
-    <string name="switch_cookies_enabled" />
-    <string name="btn_delete_cookies" />
-    <string name="cookies_import_success" />
-    <string name="section_ytdlp" />
-    <string name="ytdlp_version_format" />
-    <string name="ytdlp_version_loading" />
-    <string name="btn_update_ytdlp" />
-    <string name="ytdlp_update_success" />
-    <string name="section_diagnostics" />
-    <string name="runtime_diagnostics_format" />
-    <string name="status_active" />
-    <string name="status_missing" />
-    <string name="status_fallback" />
-    <string name="section_about" />
-    <string name="about_version_format" />
-    <string name="btn_open_github" />
-    <string name="github_repo_url" />
-    <string name="err_invalid_url" />
-    <string name="err_info_fetch_failed" />
-    <string name="err_video_restricted" />
-    <string name="err_invalid_cookies" />
-    <string name="err_resolution_unavailable" />
-    <string name="err_ytdlp_update_failed" />
-    <string name="err_ffmpeg_failed" />
-    <string name="err_insufficient_storage" />
-    <string name="err_saf_permission_lost" />
-    <string name="err_file_export_failed" />
-    <string name="err_network" />
-    <string name="err_embed_blocked" />
-    <string name="err_invalid_time_range" />
-    <string name="err_cancelled" />
+    <string name="settings_title">Settings</string>
+    <string name="settings_button_cd">Settings</string>
+
+    <!-- Home Status & Input -->
+    <string name="home_status_title">Status</string>
+    <string name="home_status_folder_ok">Output folder: %1$s</string>
+    <string name="home_status_folder_missing">Output folder not selected</string>
+    <string name="btn_quick_select_folder">Select Folder</string>
+    <string name="home_status_meta_format">Quality: %1$s • Cookies: %2$s</string>
+    <string name="cookies_active_short">Active</string>
+    <string name="cookies_inactive_short">Off</string>
+
+    <string name="url_hint">YouTube video URL (https://...)</string>
+    <string name="btn_paste_url">Paste</string>
+    <string name="btn_fetch_info">Fetch Video Info</string>
+    <string name="unknown_uploader">Unknown Channel</string>
+    <string name="video_meta_format">%1$s • Duration: %2$s</string>
+    <string name="player_time_format">Playback position: %1$s</string>
+    <string name="embed_blocked_warning">Embedded playback is disabled for this video. You can still create a clip by entering a time range.</string>
+
+    <!-- Resolution -->
+    <string name="section_resolution">Resolution (Max. 2160p)</string>
+    <string name="resolution_auto_best">Auto (Highest ≤ 2160p)</string>
+    <string name="resolution_auto_lowest">Auto (Lowest)</string>
+    <string name="resolution_manual_short">Manual (%1$dp)</string>
+
+    <!-- Time Range -->
+    <string name="section_time_range">Clip Time Range</string>
+    <string name="start_time_hint">Start (MM:SS)</string>
+    <string name="end_time_hint">End (MM:SS)</string>
+    <string name="btn_set_start">Use Current Position</string>
+    <string name="btn_set_end">Use Current Position</string>
+    <string name="btn_preview_start">Preview Start</string>
+    <string name="btn_preview_end">Preview End</string>
+    <string name="switch_precise_cut">Precise cut (re-encode if needed)</string>
+
+    <string name="btn_create_clip">Create Clip</string>
+    <string name="btn_cancel_clip">Cancel</string>
+    <string name="btn_error_details">Technical Details</string>
+    <string name="error_technical_title">Error Details</string>
+    <string name="eta_calculating">Calculating</string>
+    <string name="progress_detail_format">%1$d%% • %2$s • Speed: %3$s • ETA: %4$s</string>
+    <string name="clip_saved_format">Clip saved: %1$s</string>
+    <string name="recovered_temp_file_format">Temporary clip recovered: %1$s</string>
+
+    <!-- Recent Clips -->
+    <string name="section_recent_clips">Recent Clips</string>
+    <string name="btn_clear_recent">Clear</string>
+    <string name="recent_clips_empty">No clips created yet. Paste a YouTube link above to get started.</string>
+    <string name="recent_clip_item_format">%1$s (%2$s)</string>
+
+    <!-- Notification & Stages -->
+    <string name="notification_channel_name">Clip Tasks</string>
+    <string name="notification_channel_desc">Video download and clipping progress notifications</string>
+    <string name="stage_preparing">Preparing…</string>
+    <string name="stage_downloading">Downloading video…</string>
+    <string name="stage_clipping">Clipping with FFmpeg…</string>
+    <string name="stage_exporting">Exporting to output folder…</string>
+    <string name="stage_completed">Completed</string>
+    <string name="stage_failed">Failed</string>
+    <string name="stage_cancelled">Cancelled</string>
+
+    <!-- Settings: Appearance & Language -->
+    <string name="section_appearance">Appearance &amp; Language</string>
+    <string name="label_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="label_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_tr">Türkçe</string>
+    <string name="lang_en">English</string>
+
+    <!-- Settings: Default Resolution -->
+    <string name="section_default_quality">Default Resolution</string>
+    <string name="quality_mode_best">Auto (Highest)</string>
+    <string name="quality_mode_lowest">Auto (Lowest)</string>
+    <string name="quality_mode_manual">Manual Selection</string>
+    <string name="label_manual_height">Manual Target Resolution</string>
+
+    <!-- Settings: Output Folder -->
+    <string name="section_output_folder">Output Folder (SAF)</string>
+    <string name="output_folder_selected_format">Selected folder: %1$s</string>
+    <string name="output_folder_not_selected">No output folder selected yet.</string>
+    <string name="btn_select_output_folder">Select Output Folder</string>
+
+    <!-- Settings: Cookies -->
+    <string name="section_cookies">Cookies (cookies.txt)</string>
+    <string name="cookies_status_present">Encrypted cookies.txt loaded (Android Keystore).</string>
+    <string name="cookies_status_absent">No cookies.txt loaded.</string>
+    <string name="btn_import_cookies">Select / Replace cookies.txt</string>
+    <string name="switch_cookies_enabled">Use cookies.txt for downloads</string>
+    <string name="btn_delete_cookies">Delete Cookies</string>
+    <string name="cookies_import_success">cookies.txt encrypted and saved.</string>
+
+    <!-- Settings: yt-dlp Engine -->
+    <string name="section_ytdlp">yt-dlp Engine</string>
+    <string name="ytdlp_version_format">yt-dlp: %1$s • ejs: %2$s</string>
+    <string name="ytdlp_version_loading">Reading version…</string>
+    <string name="btn_update_ytdlp">Update yt-dlp</string>
+    <string name="ytdlp_update_success">yt-dlp updated successfully.</string>
+
+    <!-- Settings: Diagnostics & About -->
+    <string name="section_diagnostics">System Status</string>
+    <string name="runtime_diagnostics_format">QuickJS-NG (.so): %1$s • Hardware Encoder: %2$s</string>
+    <string name="status_active">Ready</string>
+    <string name="status_missing">Not Found</string>
+    <string name="status_fallback">Software Fallback</string>
+
+    <string name="section_about">About</string>
+    <string name="about_version_format">Clipper v%1$s • MIT License</string>
+    <string name="btn_open_github">Open GitHub Repository</string>
+    <string name="github_repo_url">https://github.com/swlxzy/Clipper</string>
+
+    <!-- Error Messages -->
+    <string name="err_invalid_url">Invalid YouTube URL.</string>
+    <string name="err_info_fetch_failed">Failed to fetch video info.</string>
+    <string name="err_video_restricted">Video is restricted (age limit, membership, or sign-in required).</string>
+    <string name="err_invalid_cookies">Invalid cookies.txt file.</string>
+    <string name="err_resolution_unavailable">Selected resolution is not available for this video.</string>
+    <string name="err_ytdlp_update_failed">yt-dlp update failed; current version kept.</string>
+    <string name="err_ffmpeg_failed">FFmpeg clipping failed.</string>
+    <string name="err_insufficient_storage">Insufficient storage space.</string>
+    <string name="err_saf_permission_lost">Output folder permission is missing or lost. Please select it again in Settings.</string>
+    <string name="err_file_export_failed">Failed to export file to the output folder; temporary file kept.</string>
+    <string name="err_network">Network connection error.</string>
+    <string name="err_embed_blocked">Embedded playback is blocked by the video owner.</string>
+    <string name="err_invalid_time_range">Invalid start or end time.</string>
+    <string name="err_cancelled">Operation cancelled by user.</string>
 </resources>
